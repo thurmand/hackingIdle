@@ -1,8 +1,8 @@
-export type BuyMode = 1 | 5 | 10 | "max";
+export type BuyMode = 1 | 5 | 10 | 'max';
 
 export type Currencies = {
-  cred: number;      // integer
-  crypto: number;    // 8 dp
+  cred: number; // integer
+  crypto: number; // 8 dp
   career: number;
   skill: number;
   reputation: number;
@@ -15,9 +15,20 @@ export type GeneratorRuntime = {
   cryptoEarned: number;
 };
 
-export type GenUpgradeLevels = { time: number; eps: number; cchance: number; cpayout: number };
+export type GenUpgradeLevels = {
+  time: number;
+  eps: number;
+  cchance: number;
+  cpayout: number;
+};
 
-export type SilkLevels = { cost: number; time: number; cred: number; cchance: number; cpayout: number };
+export type SilkLevels = {
+  cost: number;
+  time: number;
+  cred: number;
+  cchance: number;
+  cpayout: number;
+};
 
 export type GeneratorDef = {
   id: number;
@@ -27,7 +38,6 @@ export type GeneratorDef = {
   baseReward: number;
   baseCost: number;
   growth: number;
-  activeWhenOwnedZero: boolean;
 };
 
 export type SaveState = {

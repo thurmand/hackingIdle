@@ -1,25 +1,51 @@
-import { SaveState, GeneratorDef } from "./types";
+import { SaveState, GeneratorDef } from './types';
 import {
-  CRYPTO_BASE_REWARD, CRYPTO_DROP_CHANCE_BASE, UPG_EPS_FACTOR, UPG_TIME_FACTOR,
-  UPG_CHANCE_FACTOR, UPG_PAYOUT_FACTOR, SILK_CRED_FACTOR, SILK_TIME_FACTOR,
-  SILK_PAYOUT_FACTOR, SILK_CHANCE_FACTOR, SILK_COST_FACTOR,CRYPTO_EVENTS_PER_HOUR_BASE,
-  GEN_UPGRADE_COST_MULT,GEN_UPGRADE_GROWTH
-} from "./constants";
-import { SaveState } from "./types";
+  CRYPTO_BASE_REWARD,
+  CRYPTO_DROP_CHANCE_BASE,
+  UPG_EPS_FACTOR,
+  UPG_TIME_FACTOR,
+  UPG_CHANCE_FACTOR,
+  UPG_PAYOUT_FACTOR,
+  SILK_CRED_FACTOR,
+  SILK_TIME_FACTOR,
+  SILK_PAYOUT_FACTOR,
+  SILK_CHANCE_FACTOR,
+  SILK_COST_FACTOR,
+  CRYPTO_EVENTS_PER_HOUR_BASE,
+  GEN_UPGRADE_COST_MULT,
+  GEN_UPGRADE_GROWTH,
+} from './constants';
 
-export function clamp01(n: number) { return Math.max(0, Math.min(1, n)); }
-export function addCryptoSafe(x: number, add: number) { return Math.round((x + add) * 1e8) / 1e8; }
+export function clamp01(n: number) {
+  return Math.max(0, Math.min(1, n));
+}
+export function addCryptoSafe(x: number, add: number) {
+  return Math.round((x + add) * 1e8) / 1e8;
+}
 
 export function rewardFor(def: GeneratorDef, state: SaveState, i: number) {
   const up = state.upgrades[i];
-  return def.baseReward * Math.pow(UPG_EPS_FACTOR, up.eps) * Math.pow(SILK_CRED_FACTOR, state.silk.cred);
+  return (
+    def.baseReward *
+    Math.pow(UPG_EPS_FACTOR, up.eps) *
+    Math.pow(SILK_CRED_FACTOR, state.silk.cred)
+  );
 }
 
-export function durationMs(def: GeneratorDef, owned: number, state: SaveState, i: number) {
+export function durationMs(
+  def: GeneratorDef,
+  owned: number,
+  state: SaveState,
+  i: number
+) {
   const up = state.upgrades[i];
   const divisor = Math.max(1, Math.floor(owned || 0));
   const base = def.baseDurationMs / divisor;
-  return base * Math.pow(UPG_TIME_FACTOR, up.time) * Math.pow(SILK_TIME_FACTOR, state.silk.time);
+  return (
+    base *
+    Math.pow(UPG_TIME_FACTOR, up.time) *
+    Math.pow(SILK_TIME_FACTOR, state.silk.time)
+  );
 }
 
 export function epsFor(def: GeneratorDef, owned: number, state: SaveState) {
@@ -35,7 +61,11 @@ export function epsFor(def: GeneratorDef, owned: number, state: SaveState) {
  *   p = 1 - exp(-λ * durationSec)
  * This keeps rarity constant even if the generator's cycle time shrinks with ownership.
  */
-export function cryptoPerCompletionChance(i: number, state: SaveState, msPerCompletion: number) {
+export function cryptoPerCompletionChance(
+  i: number,
+  state: SaveState,
+  msPerCompletion: number
+) {
   const lvl = state.upgrades[i];
   const lambdaPerSec =
     (CRYPTO_EVENTS_PER_HOUR_BASE / 3600) *
@@ -49,12 +79,21 @@ export function cryptoPerCompletionChance(i: number, state: SaveState, msPerComp
 
 export function cryptoChanceFor(i: number, state: SaveState) {
   const up = state.upgrades[i];
-  return CRYPTO_DROP_CHANCE_BASE * Math.pow(UPG_CHANCE_FACTOR, up.cchance) * Math.pow(SILK_CHANCE_FACTOR, state.silk.cchance);
+  return (
+    CRYPTO_DROP_CHANCE_BASE *
+    Math.pow(UPG_CHANCE_FACTOR, up.cchance) *
+    Math.pow(SILK_CHANCE_FACTOR, state.silk.cchance)
+  );
 }
 
 export function cryptoRewardFor(i: number, state: SaveState) {
   const up = state.upgrades[i];
-  return CRYPTO_BASE_REWARD * Math.pow(2, i) * Math.pow(UPG_PAYOUT_FACTOR, up.cpayout) * Math.pow(SILK_PAYOUT_FACTOR, state.silk.cpayout);
+  return (
+    CRYPTO_BASE_REWARD *
+    Math.pow(2, i) *
+    Math.pow(UPG_PAYOUT_FACTOR, up.cpayout) *
+    Math.pow(SILK_PAYOUT_FACTOR, state.silk.cpayout)
+  );
 }
 
 export function genCost(def: GeneratorDef, owned: number, state: SaveState) {
@@ -63,25 +102,36 @@ export function genCost(def: GeneratorDef, owned: number, state: SaveState) {
   return Math.max(1, Math.ceil(reduced));
 }
 
-export function sumCost(def: GeneratorDef, owned: number, qty: number, state: SaveState) {
+export function sumCost(
+  def: GeneratorDef,
+  owned: number,
+  qty: number,
+  state: SaveState
+) {
   let total = 0;
   for (let k = 0; k < qty; k++) total += genCost(def, owned + k, state);
   return total;
 }
 
-export function maxAffordable(def: GeneratorDef, owned: number, cred: number, state: SaveState) {
-  let bought = 0, spent = 0;
+export function maxAffordable(
+  def: GeneratorDef,
+  owned: number,
+  cred: number,
+  state: SaveState
+) {
+  let bought = 0,
+    spent = 0;
   while (true) {
     const c = genCost(def, owned + bought, state);
     if (spent + c > cred) break;
-    spent += c; bought++;
+    spent += c;
+    bought++;
     if (bought > 100000) break;
   }
   return { bought, spent };
 }
 
-
-export type GenUpgradeKind = keyof SaveState["upgrades"][number]; // "time" | "eps" | "cchance" | "cpayout"
+export type GenUpgradeKind = keyof SaveState['upgrades'][number]; // "time" | "eps" | "cchance" | "cpayout"
 
 /** Per-generator upgrade cost (steep): ceil( baseCost*mult * growth^level * silkCostReduction ) */
 export function genUpgradeCost(
@@ -100,7 +150,10 @@ export function genUpgradeCost(
 
 // Career gained per completion (slow). If that completion got crypto (a "successful attack"),
 // award more career for that run.
-export function careerGainForCompletion(def: GeneratorDef, wasSuccessful: boolean): number {
+export function careerGainForCompletion(
+  def: GeneratorDef,
+  wasSuccessful: boolean
+): number {
   // baseReward/1000 normally; baseReward/100 on success
   return def.baseReward / (wasSuccessful ? 100 : 1000);
 }
